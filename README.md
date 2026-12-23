@@ -1,58 +1,44 @@
 # notmywifi
 
-**Is the lag your Wi-Fi, your ISP or the server?** Leave this running while you play or take a call. It shows where the lag starts and keeps a log you can send to your ISP.
+Your game is lagging. Is it your Wi-Fi, your ISP or the server? Leave this open while you play and it'll show you where the lag starts.
 
-![notmywifi blaming the line to the ISP, using simulated data](docs/demo.svg)
+![notmywifi showing lag on the line to the ISP](docs/demo.svg)
 
-- One small `.exe`: nothing to install, no admin rights
-- Written in Rust with zero dependencies
-- No account and no telemetry. It only sends pings
+That screenshot is simulated (`notmywifi --demo isp`), so you can see what a bad connection looks like without having one.
 
-## Get it
+## Download
 
-Download `notmywifi.exe` from [Releases](https://github.com/illusiveo/notmywifi/releases/latest) and run it. Windows 10 or 11, 64-bit.
+Get `notmywifi.exe` from the [releases page](https://github.com/illusiveo/notmywifi/releases/latest) and run it. It's a single file for 64-bit Windows 10 and 11 and doesn't need admin. It isn't signed, so SmartScreen will probably complain the first time.
 
-The file isn't code-signed, so Windows may show a SmartScreen warning. If you'd rather build it yourself, install [Rust](https://rustup.rs) and run:
+Or build it with Rust:
 
 ```
 cargo install --git https://github.com/illusiveo/notmywifi
 ```
 
-## Use it
+## Using it
+
+Just run it. Press `s` to save a report you can send to your ISP, `r` to start over and `q` to quit.
 
 ```
-notmywifi                          watch your connection live
-notmywifi --server example.com     also measure a server
-notmywifi --once 60                check for 60 seconds, print a report, exit
-notmywifi --demo wifi              see what a problem looks like (wifi, isp, server)
+notmywifi --server example.com     check a server too
+notmywifi --once 60                run for 60 seconds, print a report and exit
 ```
 
-While it runs, `s` saves a report, `r` starts over and `q` quits.
+## How it works
 
-## How it decides
+Every second it pings your router, your ISP's first router, the internet (Cloudflare and Google, whichever answers first) and your server if you gave it one.
 
-Once a second it pings four places at the same moment: your router, your ISP's first router, the internet (Cloudflare and Google, whichever answers faster) and your server, if you gave one.
+If the internet or the server takes at least 50 ms longer than usual, or doesn't answer, that's lag. Then it looks for the first place on the way that has the same delay. Slow from the router on means it's your side. Router fine but everything after it slow means it's the line to your ISP, and so on.
 
-A check counts as lag when the internet or your server takes at least 50 ms longer than usual, or doesn't answer. The blame goes to the first place that shows the same delay:
+A slow router on its own doesn't count. Routers answer pings when they feel like it, so if everything behind it is fast, nothing is wrong.
 
-| Router | ISP | Internet | Server | Verdict |
-|:---:|:---:|:---:|:---:|---|
-| slow | slow | slow | slow | Your Wi-Fi, cable or router |
-| ok | slow | slow | slow | The line to your ISP |
-| ok | ok | slow | slow | Further out, past your ISP's first router |
-| ok | ok | ok | slow | The server |
-| slow | ok | ok | ok | Nothing. Your router was just slow to answer a ping |
+## Things to know
 
-The last row matters. Routers often put pings last, so a tool that only looks at each hop alone will report problems that aren't there.
-
-## Limits
-
-- "The line to your ISP" can also mean your own line is full. Pause big uploads and downloads before you call them.
-- It compares with your usual ping, so it finds spikes and drops. A connection that is always slow looks normal to it.
-- Many game servers ignore pings. notmywifi tells you when that happens and won't guess.
-- With a VPN on, it measures the path through the VPN.
+- If someone at home is uploading or downloading a lot, that looks like a problem with your ISP line. Pause it before you call them.
+- It looks for spikes compared to your normal ping. If your connection is always slow, that is your normal and it won't complain.
+- Lots of game servers ignore pings. It'll say so if yours does.
+- With a VPN on, you're testing the VPN.
 - IPv4 only.
 
-## License
-
-[MIT](LICENSE)
+MIT license.
