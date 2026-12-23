@@ -1,0 +1,20 @@
+[package]
+name = "notmywifi"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.80"
+description = "Is the lag your Wi-Fi, your ISP or the server? A live Windows monitor that shows where it starts."
+license = "MIT"
+repository = "https://github.com/illusiveo/notmywifi"
+readme = "README.md"
+keywords = ["ping", "lag", "wifi", "network", "windows"]
+categories = ["command-line-utilities"]
+
+[dependencies]
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
